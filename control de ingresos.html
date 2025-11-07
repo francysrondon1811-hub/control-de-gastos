@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Control de Ingresos (Tema Claro/Oscuro)</title>
+  
+  <style>
+    :root {
+      --bg-color: #f5f5f5;
+      --bg-content: #ffffff;
+      --bg-input: #fafafa;
+      --bg-header: #333333;
+      --bg-header-hover: #000000;
+      --bg-disabled: #e0e0e0;
+      --bg-disabled-hover: #cccccc;
+      --bg-hover-light: #f9f9f9;
+      
+      --text-color-primary: #333333;
+      --text-color-secondary: #666666;
+      --text-color-tertiary: #999999;
+      --text-color-inverted: #ffffff;
+      
+      --border-color-light: #f0f0f0;
+      --border-color-main: #e0e0e0;
+      --border-color-focus: #333333;
+      
+      --scrollbar-thumb: #ccc;
+      --scrollbar-thumb-hover: #999;
+
+      --shadow-color: rgba(0, 0, 0, 0.1);
+      --shadow-color-hover: rgba(0, 0, 0, 0.15);
+      --shadow-color-strong: rgba(0, 0, 0, 0.2);
+      --shadow-color-strong-hover: rgba(0, 0, 0, 0.3);
+
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    body[data-theme="dark"] {
+      --bg-color: #121212;
+      --bg-content: #1e1e1e;
+      --bg-input: #252525;
+      --bg-header: #e0e0e0;
+      --bg-header-hover: #ffffff;
+      --bg-disabled: #444444;
+      --bg-disabled-hover: #555555;
+      --bg-hover-light: #2c2c2c;
+
+      --text-color-primary: #e0e0e0;
+      --text-color-secondary: #aaaaaa;
+      --text-color-tertiary: #888888;
+      --text-color-inverted: #000000;
+
+      --border-color-light: #2a2a2a;
+      --border-color-main: #444444;
+      --border-color-focus: #eeeeee;
+
+      --scrollbar-thumb: #555;
+      --scrollbar-thumb-hover: #777;
+
+      --shadow-color: rgba(0, 0, 0, 0.3);
+      --shadow-color-hover: rgba(0, 0, 0, 0.4);
+      --shadow-color-strong: rgba(0, 0, 0, 0.5);
+      --shadow-color-strong-hover: rgba(0, 0, 0, 0.6);
+    }
+    
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg-color);
+      color: var(--text-color-primary);
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      min-height: 100vh;
+    }
+
+    .contenido {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 40px 20px;
+      min-height: 100vh;
+    }
+
+    .btn-restablecer {
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      width: 50px;
+      height: 50px;
+      background: var(--bg-header);
+      color: var(--text-color-inverted);
+      border: none;
+      border-radius: 50%;
+      font-size: 1.5em;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 2px 8px var(--shadow-color-strong);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+    }
+
+    .btn-restablecer:hover {
+      background: var(--bg-header-hover);
+      transform: scale(1.1);
+      box-shadow: 0 4px 12px var(--shadow-color-strong-hover);
+    }
+
+    .btn-tema {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      width: 50px;
+      height: 50px;
+      background: var(--bg-header);
+      color: var(--text-color-inverted);
+      border: none;
+      border-radius: 50%;
+      font-size: 1.5em;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 2px 8px var(--shadow-color-strong);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+    }
+
+    .btn-tema:hover {
+      background: var(--bg-header-hover);
+      transform: scale(1.1);
+      box-shadow: 0 4px 12px var(--shadow-color-strong-hover);
+    }
+
+    .tasa-dolar {
+      background: var(--bg-content);
+      width: 600px;
+      max-width: 95%;
+      padding: 20px 30px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px var(--shadow-color);
+      text-align: center;
+      margin-bottom: 30px;
+      border: 1px solid var(--border-color-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 15px;
+    }
+
+    .tasa-dolar label {
+      color: var(--text-color-primary);
+      font-weight: 600;
+      font-size: 1.1em;
+    }
+
+    .tasa-dolar input {
+      width: 120px;
+      padding: 10px 15px;
+      border: 2px solid var(--border-color-main);
+      border-radius: 8px;
+      font-size: 1.2em;
+      font-weight: 700;
+      text-align: center;
+      background: var(--bg-input);
+      color: var(--text-color-primary);
+      transition: all 0.3s ease;
+    }
+
+    .tasa-dolar input:focus {
+      outline: none;
+      border-color: var(--border-color-focus);
+      background: var(--bg-content);
+    }
+
+    .balance {
+      background: var(--bg-content);
+      width: 600px;
+      max-width: 95%;
+      padding: 40px 30px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px var(--shadow-color);
+      text-align: center;
+      margin-bottom: 60px;
+      border: 1px solid var(--border-color-main);
+    }
+
+    .balance-valor {
+      font-size: 3em;
+      font-weight: 900;
+      color: var(--text-color-primary);
+    }
+
+    .balance-dolares {
+      font-size: 1.5em;
+      font-weight: 600;
+      color: var(--text-color-secondary);
+      margin-top: 5px;
+    }
+
+    .balance-label {
+      display: block;
+      margin-top: 10px;
+      font-size: 0.9em;
+      color: var(--text-color-tertiary);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .tarjetas {
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+      width: 600px;
+      max-width: 95%;
+      position: relative;
+      flex-wrap: wrap;
+    }
+
+    .tarjeta {
+      flex: 1;
+      min-width: 160px;
+      padding: 25px 15px 15px 15px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px var(--shadow-color);
+      text-align: center;
+      cursor: default;
+      position: relative;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      background: var(--bg-content);
+      border: 1px solid var(--border-color-main);
+    }
+
+    .tarjeta:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 4px 12px var(--shadow-color-hover);
+    }
+
+    .tarjeta-valor {
+      font-size: 1.5em;
+      font-weight: 700;
+      color: var(--text-color-primary);
+    }
+
+    .tarjeta-dolares {
+      font-size: 1em;
+      font-weight: 600;
+      color: var(--text-color-secondary);
+      margin-top: 3px;
+    }
+
+    .tarjeta-label {
+      display: block;
+      margin-top: 8px;
+      font-size: 0.85em;
+      font-weight: 600;
+      color: var(--text-color-tertiary);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .btn-tarjeta {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 1.8em;
+      font-weight: bold;
+      color: white;
+      cursor: pointer;
+      position: absolute;
+      top: -60px;
+      left: 50%;
+      transform: translateX(-50%);
+      transition: all 0.3s ease;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+      border: none;
+    }
+
+    .btn-tarjeta:hover {
+      transform: translateX(-50%) scale(1.1);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    }
+
+    .btn-tarjeta:active {
+      transform: translateX(-50%) scale(1.05);
+    }
+
+    .btn-ingresos { background: #4caf50; }
+    .btn-ingresos:hover { background: #45a049; }
+    .btn-ahorros { background: #2196F3; }
+    .btn-ahorros:hover { background: #1976D2; }
+    .btn-gastos { background: #f44336; }
+    .btn-gastos:hover { background: #d32f2f; }
+
+    .registro {
+      margin-top: 60px;
+      width: 700px;
+      max-width: 95%;
+      margin-bottom: 40px;
+    }
+
+    .registro h3 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: var(--text-color-primary);
+      font-size: 1.3em;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      font-weight: 600;
+    }
+
+    .tabla-container {
+      background-color: var(--bg-content);
+      border-radius: 12px;
+      box-shadow: 0 2px 8px var(--shadow-color);
+      border: 1px solid var(--border-color-main);
+      max-height: 400px;
+      overflow-y: auto;
+    }
+
+    .tabla-container::-webkit-scrollbar {
+      width: 10px;
+    }
+
+    .tabla-container::-webkit-scrollbar-track {
+      background: var(--bg-color);
+      border-radius: 0 12px 12px 0;
+    }
+
+    .tabla-container::-webkit-scrollbar-thumb {
+      background: var(--scrollbar-thumb);
+      border-radius: 10px;
+    }
+
+    .tabla-container::-webkit-scrollbar-thumb:hover {
+      background: var(--scrollbar-thumb-hover);
+    }
+
+    .registro table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .registro th, .registro td {
+      padding: 15px 10px;
+      text-align: center;
+      font-size: 0.9em;
+    }
+
+    .registro th {
+      background: var(--bg-header);
+      color: var(--text-color-inverted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      font-size: 0.8em;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .registro tr {
+      transition: background-color 0.2s ease;
+      border-bottom: 1px solid var(--border-color-light);
+    }
+
+    .registro tbody tr:hover {
+      background-color: var(--bg-hover-light);
+    }
+
+    .registro td {
+      color: var(--text-color-primary);
+      font-weight: 500;
+    }
+
+    .monto-columna {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .monto-bs {
+      font-weight: 700;
+    }
+
+    .monto-usd {
+      font-size: 0.85em;
+      color: var(--text-color-secondary);
+      font-weight: 600;
+    }
+
+    .tasa-historica {
+      font-size: 0.85em;
+      color: var(--text-color-tertiary);
+    }
+    
+    .tipo-ingreso { color: #2e7d32; font-weight: 700; }
+    .tipo-gasto { color: #c62828; font-weight: 700; }
+    .tipo-ahorro { color: #1565c0; font-weight: 700; }
+
+    .btn-eliminar {
+      background: none;
+      border: none;
+      color: #c62828;
+      font-size: 1.2em;
+      cursor: pointer;
+      padding: 5px 10px;
+      transition: all 0.2s ease;
+      font-weight: bold;
+    }
+
+    .btn-eliminar:hover {
+      color: #d32f2f;
+      transform: scale(1.2);
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.5);
+      backdrop-filter: blur(5px);
+      z-index: 1000;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .modal-content {
+      background: var(--bg-content);
+      padding: 35px;
+      border-radius: 12px;
+      width: 400px;
+      max-width: 90%;
+      box-shadow: 0 4px 20px var(--shadow-color-strong-hover);
+      border: 1px solid var(--border-color-main);
+    }
+
+    .modal-content h2 {
+      margin-top: 0;
+      color: var(--text-color-primary);
+      text-align: center;
+      font-size: 1.6em;
+      font-weight: 600;
+    }
+    
+    /* Párrafo de advertencia para el modal de restablecer */
+    .modal-content p {
+        text-align: center; 
+        color: var(--text-color-secondary); 
+        margin-top: -10px; 
+        margin-bottom: 25px;
+        font-size: 0.95em;
+    }
+
+    .modal-content input, .modal-content textarea {
+      width: 100%;
+      padding: 12px;
+      margin: 10px 0;
+      border: 2px solid var(--border-color-main);
+      border-radius: 8px;
+      font-size: 1em;
+      transition: border 0.3s ease;
+      background: var(--bg-input);
+      color: var(--text-color-primary);
+    }
+
+    .modal-content input:focus, .modal-content textarea:focus {
+      outline: none;
+      border-color: var(--border-color-focus);
+      background: var(--bg-content);
+    }
+
+    .modal-content textarea {
+      resize: vertical;
+      min-height: 80px;
+    }
+
+    .conversion-info {
+      text-align: center;
+      margin: 10px 0;
+      padding: 12px;
+      background: var(--bg-color);
+      border-radius: 8px;
+      color: var(--text-color-primary);
+      font-weight: 700;
+      font-size: 1.1em;
+      border: 1px solid var(--border-color-main);
+    }
+
+    .modal-buttons {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .modal-buttons button {
+      flex: 1;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      font-size: 1em;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .btn-confirmar {
+      background: var(--bg-header);
+      color: var(--text-color-inverted);
+    }
+
+    .btn-confirmar:hover {
+      background: var(--bg-header-hover);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px var(--shadow-color-strong);
+    }
+    
+    /* Color especial para el botón de confirmación de restablecer (más destructivo) */
+    #btn-confirmar-restablecer {
+        background: #f44336;
+        color: white;
+    }
+    #btn-confirmar-restablecer:hover {
+        background: #d32f2f;
+    }
+
+    .btn-cancelar {
+      background: var(--bg-disabled);
+      color: var(--text-color-primary);
+    }
+
+    .btn-cancelar:hover {
+      background: var(--bg-disabled-hover);
+      transform: translateY(-2px);
+    }
+
+    @media (max-width: 768px) {
+      .tarjetas {
+        flex-direction: column;
+        gap: 60px;
+      }
+      
+      .tarjeta {
+        width: 100%;
+      }
+
+      .tasa-dolar {
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .registro th, .registro td {
+        padding: 10px 5px;
+        font-size: 0.8em;
+      }
+
+      .btn-restablecer {
+        bottom: 10px;
+        left: 10px;
+        width: 45px;
+        height: 45px;
+        font-size: 1.3em;
+      }
+      
+      .btn-tema {
+        bottom: 10px;
+        right: 10px;
+        width: 45px;
+        height: 45px;
+        font-size: 1.3em;
+      }
+    }
+  </style>
+
+</head>
+<body>
+
+  <button class="btn-restablecer" id="btn-restablecer" aria-label="Restablecer todos los datos">🔄</button>
+  
+  <button class="btn-tema" id="btn-tema" aria-label="Cambiar a tema oscuro">🌙</button>
+
+  <div class="contenido">
+
+    <div class="tasa-dolar">
+      <label for="tasaDolar">TASA USD:</label>
+      <input type="number" id="tasaDolar" value="280" min="0" step="0.01">
+    
+    </div>
+
+    <div class="balance">
+      <div class="balance-valor" id="balance">Bs 0,00</div>
+      <div class="balance-dolares" id="balanceDolares">$0.00 USD</div>
+      <span class="balance-label">Balance Actual</span>
+    </div>
+
+    <div class="tarjetas">
+      <div class="tarjeta ingresos">
+        <button class="btn-tarjeta btn-ingresos" id="btn-add-ingreso" aria-label="Agregar ingreso">+</button>
+        <div class="tarjeta-valor" id="ingresos">Bs 0,00</div>
+        <div class="tarjeta-dolares" id="ingresosDolares">$0.00</div>
+        <span class="tarjeta-label">Ingresos</span>
+      </div>
+      <div class="tarjeta ahorros">
+        <button class="btn-tarjeta btn-ahorros" id="btn-add-ahorro" aria-label="Agregar ahorro">+</button>
+        <div class="tarjeta-valor" id="ahorros">Bs 0,00</div>
+        <div class="tarjeta-dolares" id="ahorrosDolares">$0.00</div>
+        <span class="tarjeta-label">Ahorros</span>
+      </div>
+      <div class="tarjeta gastos">
+        <button class="btn-tarjeta btn-gastos" id="btn-add-gasto" aria-label="Registrar gasto">-</button>
+        <div class="tarjeta-valor" id="gastos">Bs 0,00</div>
+        <div class="tarjeta-dolares" id="gastosDolares">$0.00</div>
+        <span class="tarjeta-label">Gastos</span>
+      </div>
+    </div>
+
+    <div class="registro">
+      <h3>Registro de Movimientos</h3>
+      <div class="tabla-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>Tipo</th>
+              <th>Monto</th>
+              <th>Tasa</th>
+              <th>Descripción</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="tabla-movimientos">
+            </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="modal" id="modal">
+    <div class="modal-content">
+      <h2 id="modal-titulo">Agregar Movimiento</h2>
+      <form id="modal-form">
+        <input type="number" id="monto" placeholder="Monto (Bs)" step="0.01" min="0.01" required>
+        <div class="conversion-info" id="conversionInfo">$0.00 USD</div>
+        <textarea id="descripcion" placeholder="Descripción (opcional)"></textarea>
+        <div class="modal-buttons">
+          <button type="submit" class="btn-confirmar">Confirmar</button>
+          <button type="button" class="btn-cancelar" id="btn-cancelar-modal">Cancelar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal" id="modalEliminar">
+    <div class="modal-content">
+      <h2>¿Deseas eliminar el registro?</h2>
+      <div class="modal-buttons">
+        <button class="btn-confirmar" id="btn-confirmar-eliminar">Sí, eliminar</button>
+        <button class="btn-cancelar" id="btn-cancelar-eliminar">Cancelar</button>
+      </div>
+    </div>
+  </div>
+  
+  <div class="modal" id="modalRestablecer">
+    <div class="modal-content">
+      <h2>¿Restablecer todo?</h2>
+      <p>Todos los datos se borrarán permanentemente. Esta acción no se puede deshacer.</p>
+      <div class="modal-buttons">
+        <button class="btn-confirmar" id="btn-confirmar-restablecer">Sí, restablecer</button>
+        <button class="btn-cancelar" id="btn-cancelar-restablecer">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+
+      // --- Constantes de Lógica ---
+      const TIPO_INGRESO = 'ingreso';
+      const TIPO_AHORRO = 'ahorro';
+      const TIPO_GASTO = 'gasto';
+      const LOCAL_STORAGE_DATOS = 'controlFinanciero';
+      const LOCAL_STORAGE_TASA = 'tasaDolar';
+      const LOCAL_STORAGE_TEMA = 'controlFinancieroTema';
+
+      // --- Selección de Elementos del DOM ---
+      const bodyEl = document.body;
+      const tasaDolarEl = document.getElementById('tasaDolar');
+      const balanceEl = document.getElementById('balance');
+      const balanceDolaresEl = document.getElementById('balanceDolares');
+      const ingresosEl = document.getElementById('ingresos');
+      const ingresosDolaresEl = document.getElementById('ingresosDolares');
+      const ahorrosEl = document.getElementById('ahorros');
+      const ahorrosDolaresEl = document.getElementById('ahorrosDolares');
+      const gastosEl = document.getElementById('gastos');
+      const gastosDolaresEl = document.getElementById('gastosDolares');
+      const tablaMovimientos = document.getElementById('tabla-movimientos');
+      const modal = document.getElementById('modal');
+      const modalEliminar = document.getElementById('modalEliminar');
+      const modalRestablecer = document.getElementById('modalRestablecer'); // NUEVO
+      const modalTitulo = document.getElementById('modal-titulo');
+      const modalForm = document.getElementById('modal-form');
+      const montoEl = document.getElementById('monto');
+      const descripcionEl = document.getElementById('descripcion');
+      const conversionInfoEl = document.getElementById('conversionInfo');
+      
+      // Botones
+      const btnRestablecer = document.getElementById('btn-restablecer');
+      const btnTema = document.getElementById('btn-tema');
+      const btnAddIngreso = document.getElementById('btn-add-ingreso');
+      const btnAddAhorro = document.getElementById('btn-add-ahorro');
+      const btnAddGasto = document.getElementById('btn-add-gasto');
+      const btnCancelarModal = document.getElementById('btn-cancelar-modal');
+      const btnConfirmarEliminar = document.getElementById('btn-confirmar-eliminar');
+      const btnCancelarEliminar = document.getElementById('btn-cancelar-eliminar');
+      const btnConfirmarRestablecer = document.getElementById('btn-confirmar-restablecer'); // NUEVO
+      const btnCancelarRestablecer = document.getElementById('btn-cancelar-restablecer'); // NUEVO
+
+      // --- Estado de la Aplicación ---
+      let tipoActual = '';
+      let indiceEliminar = -1;
+      let datos = {
+        balance: 0,
+        ingresos: 0,
+        ahorros: 0,
+        gastos: 0,
+        ingresosDolares: 0,
+        gastosDolares: 0,
+        movimientos: []
+      };
+
+      // --- Funciones ---
+
+      // Funciones para el Tema
+      function aplicarTema(tema) {
+        if (tema === 'dark') {
+          bodyEl.setAttribute('data-theme', 'dark');
+          btnTema.textContent = '🌞';
+          btnTema.setAttribute('aria-label', 'Cambiar a tema claro');
+        } else {
+          bodyEl.setAttribute('data-theme', 'light');
+          btnTema.textContent = '🌙';
+          btnTema.setAttribute('aria-label', 'Cambiar a tema oscuro');
+        }
+      }
+
+      function cambiarTema() {
+        const temaActual = bodyEl.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        localStorage.setItem(LOCAL_STORAGE_TEMA, temaActual);
+        aplicarTema(temaActual);
+      }
+
+      function cargarTema() {
+        const temaGuardado = localStorage.getItem(LOCAL_STORAGE_TEMA) || 'light';
+        aplicarTema(temaGuardado);
+      }
+
+      // Funciones de Datos
+      function cargarDatos() {
+        const datosGuardados = localStorage.getItem(LOCAL_STORAGE_DATOS);
+        if (datosGuardados) {
+          datos = JSON.parse(datosGuardados);
+        }
+        
+        const tasaGuardada = localStorage.getItem(LOCAL_STORAGE_TASA);
+        if (tasaGuardada) {
+          tasaDolarEl.value = tasaGuardada;
+        }
+      }
+
+      function guardarDatos() {
+        localStorage.setItem(LOCAL_STORAGE_DATOS, JSON.stringify(datos));
+        localStorage.setItem(LOCAL_STORAGE_TASA, tasaDolarEl.value);
+      }
+
+      // Funciones de Formato
+      function getTasaDolar() {
+        return parseFloat(tasaDolarEl.value) || 280;
+      }
+
+      function bsADolares(bs) {
+        return bs / getTasaDolar();
+      }
+
+      function formatearMonto(monto) {
+        const numMonto = Number(monto);
+        return `Bs ${numMonto.toFixed(2).replace(/\./g, ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.')}`;
+      }
+
+      function formatearDolares(dolares) {
+        const numDolares = Number(dolares);
+        return `$${numDolares.toFixed(2)}`;
+      }
+
+      // Funciones de Interfaz
+      function actualizarInterfaz() {
+        const tasaActual = getTasaDolar();
+        
+        balanceEl.textContent = formatearMonto(datos.balance);
+        balanceDolaresEl.textContent = formatearDolares(datos.balance / tasaActual) + ' USD';
+        
+        ingresosEl.textContent = formatearMonto(datos.ingresos);
+        ingresosDolaresEl.textContent = formatearDolares(datos.ingresosDolares);
+        
+        gastosEl.textContent = formatearMonto(datos.gastos);
+        gastosDolaresEl.textContent = formatearDolares(datos.gastosDolares);
+        
+        ahorrosEl.textContent = formatearMonto(datos.ahorros);
+        ahorrosDolaresEl.textContent = formatearDolares(datos.ahorros / tasaActual);
+        
+        tablaMovimientos.innerHTML = '';
+        
+        if (datos.movimientos.length === 0) {
+          tablaMovimientos.innerHTML = '<tr><td colspan="6" style="color: var(--text-color-tertiary); padding: 30px;">No hay movimientos registrados</td></tr>';
+        } else {
+          datos.movimientos.forEach((mov, index) => {
+            const tr = document.createElement('tr');
+            const tipoClass = mov.tipo === 'Ingreso' ? 'tipo-ingreso' : 
+                             mov.tipo === 'Gasto' ? 'tipo-gasto' : 'tipo-ahorro';
+            tr.innerHTML = `
+              <td>${mov.fecha}</td>
+              <td class="${tipoClass}">${mov.tipo}</td>
+              <td>
+                <div class="monto-columna">
+                  <span class="monto-bs">${formatearMonto(mov.monto)}</span>
+                  <span class="monto-usd">${formatearDolares(mov.dolares)}</span>
+                </div>
+              </td>
+              <td class="tasa-historica">${formatearMonto(mov.tasa)}</td>
+              <td>${mov.descripcion || '-'}</td>
+              <td><button class="btn-eliminar" data-index="${index}" aria-label="Eliminar movimiento">✕</button></td>
+            `;
+            tablaMovimientos.appendChild(tr);
+          });
+        }
+      }
+
+      function actualizarConversion() {
+        const monto = parseFloat(montoEl.value) || 0;
+        const dolares = bsADolares(monto);
+        conversionInfoEl.textContent = `≈ ${formatearDolares(dolares)} USD`;
+      }
+
+      // Funciones de Modales (Agregar, Eliminar, Restablecer)
+      function abrirModal(tipo) {
+        tipoActual = tipo;
+        const titulos = {
+          [TIPO_INGRESO]: 'Agregar Ingreso',
+          [TIPO_AHORRO]: 'Agregar Ahorro',
+          [TIPO_GASTO]: 'Registrar Gasto'
+        };
+        modalTitulo.textContent = titulos[tipo];
+        modal.style.display = 'flex';
+        modalForm.reset();
+        conversionInfoEl.textContent = '$0.00 USD';
+        montoEl.focus();
+      }
+
+      function cerrarModal() {
+        modal.style.display = 'none';
+      }
+
+      function agregarMovimiento(event) {
+        event.preventDefault(); 
+        
+        const monto = parseFloat(montoEl.value);
+        const descripcion = descripcionEl.value;
+
+        const tasaActual = getTasaDolar();
+        const dolaresDelMovimiento = monto / tasaActual;
+        const fecha = new Date().toLocaleDateString('es-ES');
+        const tipoTexto = tipoActual === TIPO_INGRESO ? 'Ingreso' : 
+                          tipoActual === TIPO_AHORRO ? 'Ahorro' : 'Gasto';
+
+        datos.movimientos.unshift({
+          fecha,
+          tipo: tipoTexto,
+          monto,
+          dolares: dolaresDelMovimiento,
+          tasa: tasaActual,
+          descripcion
+        });
+
+        if (tipoActual === TIPO_INGRESO) {
+          datos.ingresos += monto;
+          datos.ingresosDolares += dolaresDelMovimiento;
+          datos.balance += monto;
+        } else if (tipoActual === TIPO_AHORRO) {
+          datos.ahorros += monto;
+          datos.balance -= monto;
+        } else if (tipoActual === TIPO_GASTO) {
+          datos.gastos += monto;
+          datos.gastosDolares += dolaresDelMovimiento;
+          datos.balance -= monto;
+        }
+
+        actualizarInterfaz();
+        cerrarModal();
+        guardarDatos();
+      }
+
+      function abrirModalEliminar(index) {
+        indiceEliminar = index;
+        modalEliminar.style.display = 'flex';
+      }
+
+      function cerrarModalEliminar() {
+        modalEliminar.style.display = 'none';
+        indiceEliminar = -1;
+      }
+
+      function confirmarEliminacion() {
+        if (indiceEliminar === -1) return;
+
+        const mov = datos.movimientos[indiceEliminar];
+
+        if (mov.tipo === 'Ingreso') {
+          datos.ingresos -= mov.monto;
+          datos.ingresosDolares -= mov.dolares;
+          datos.balance -= mov.monto;
+        } else if (mov.tipo === 'Ahorro') {
+          datos.ahorros -= mov.monto;
+          datos.balance += mov.monto;
+        } else if (mov.tipo === 'Gasto') {
+          datos.gastos -= mov.monto;
+          datos.gastosDolares -= mov.dolares;
+          datos.balance += mov.monto;
+        }
+
+        datos.movimientos.splice(indiceEliminar, 1);
+        actualizarInterfaz();
+        cerrarModalEliminar();
+        guardarDatos();
+      }
+
+      // NUEVO: Funciones para el modal de restablecer
+      function abrirModalRestablecer() {
+        modalRestablecer.style.display = 'flex';
+      }
+
+      function cerrarModalRestablecer() {
+        modalRestablecer.style.display = 'none';
+      }
+      
+      // CAMBIO: Esta función ahora solo abre el modal
+      function confirmarRestablecer() {
+        abrirModalRestablecer();
+      }
+      
+      // NUEVO: Esta función tiene la lógica de borrado y es llamada por el botón del modal
+      function ejecutarRestablecimiento() {
+        datos = {
+          balance: 0,
+          ingresos: 0,
+          ahorros: 0,
+          gastos: 0,
+          ingresosDolares: 0,
+          gastosDolares: 0,
+          movimientos: []
+        };
+        tasaDolarEl.value = 280;
+        localStorage.clear();
+        actualizarInterfaz();
+        aplicarTema('light'); // Restablece el tema a claro
+        cerrarModalRestablecer(); // Cierra el modal
+      }
+
+      // --- Asignación de Eventos (Event Listeners) ---
+
+      // Eventos para abrir modales
+      btnAddIngreso.addEventListener('click', () => abrirModal(TIPO_INGRESO));
+      btnAddAhorro.addEventListener('click', () => abrirModal(TIPO_AHORRO));
+      btnAddGasto.addEventListener('click', () => abrirModal(TIPO_GASTO));
+
+      // Eventos de los modales
+      modalForm.addEventListener('submit', agregarMovimiento);
+      btnCancelarModal.addEventListener('click', cerrarModal);
+      btnConfirmarEliminar.addEventListener('click', confirmarEliminacion);
+      btnCancelarEliminar.addEventListener('click', cerrarModalEliminar);
+      
+      // NUEVO: Eventos del modal de restablecer
+      btnConfirmarRestablecer.addEventListener('click', ejecutarRestablecimiento);
+      btnCancelarRestablecer.addEventListener('click', cerrarModalRestablecer);
+
+      // Evento para cerrar modales al hacer clic fuera
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) cerrarModal();
+      });
+      modalEliminar.addEventListener('click', (e) => {
+        if (e.target === modalEliminar) cerrarModalEliminar();
+      });
+      modalRestablecer.addEventListener('click', (e) => { // NUEVO
+        if (e.target === modalRestablecer) cerrarModalRestablecer();
+      });
+
+      // Eventos de entradas
+      montoEl.addEventListener('input', actualizarConversion);
+      tasaDolarEl.addEventListener('input', () => {
+        actualizarInterfaz();
+        guardarDatos();
+      });
+
+      // Evento de restablecer (Ahora abre el modal)
+      btnRestablecer.addEventListener('click', confirmarRestablecer);
+      
+      // Evento del botón de tema
+      btnTema.addEventListener('click', cambiarTema);
+
+      // Delegación de eventos para los botones "eliminar"
+      tablaMovimientos.addEventListener('click', (e) => {
+        if (e.target.classList.contains('btn-eliminar')) {
+          const index = e.target.getAttribute('data-index');
+          abrirModalEliminar(index);
+        }
+      });
+
+      // --- Inicialización ---
+      cargarTema();
+      cargarDatos();
+      actualizarInterfaz();
+
+    });
+  </script>
+
+</body>
+</html>
